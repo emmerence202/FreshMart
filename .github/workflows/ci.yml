@@ -13,6 +13,28 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: freshmart_db
+          POSTGRES_USER: freshmart_user
+          POSTGRES_PASSWORD: Freshmart_dev_2026!
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U freshmart_user -d freshmart_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_NAME: freshmart_db
+      DB_USER: freshmart_user
+      DB_PASSWORD: Freshmart_dev_2026!
+      DB_PORT: 5432
+
     steps:
       - name: Checkout FreshMart Source Code
         uses: actions/checkout@v6
@@ -28,11 +50,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Initialize Database Schema
+        run: |
+          PGPASSWORD=$DB_PASSWORD psql -h localhost -U $DB_USER -d $DB_NAME -f database/schema.sql
+          PGPASSWORD=$DB_PASSWORD psql -h localhost -U $DB_USER -d $DB_NAME -f database/seed.sql
+
       - name: Build Backend Docker Image
         run: |
           docker build -t freshmart-backend:latest ./backend
 
-      - name: Run Unit Tests
+      - name: Run Unit and Integration Tests
         working-directory: backend
         run: |
-          python -m pytest -v -p no:cacheprovider test_app.py
+          python -m pytest -v -p no:cacheprovider test_app.py test_products.py
