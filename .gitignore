@@ -1,0 +1,9 @@
+backend/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+jenkins-backup.tar.gz
+semgrep-results.json
+frontend/node_modules/
+frontend/dist/

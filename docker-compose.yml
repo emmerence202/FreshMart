@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    container_name: freshmart-db-compose
+    environment:
+      POSTGRES_DB: freshmart_db
+      POSTGRES_USER: freshmart_user
+      POSTGRES_PASSWORD: Freshmart_dev_2026!
+    ports:
+      - "5433:5432"
+    volumes:
+      - freshmart_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: freshmart-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: freshmart_db
+      DB_USER: freshmart_user
+      DB_PASSWORD: Freshmart_dev_2026!
+      DB_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  freshmart_data:
+    external: true
+    name: freshmart_data
