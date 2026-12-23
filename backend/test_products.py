@@ -1,9 +1,18 @@
-
-from app import app
+﻿from app import app
 
 def test_get_products():
-    app.config.from_mapping(TESTING=True)
+    app.config.from_mapping(
+        TESTING=True,
+        SECRET_KEY="freshmart-test-secret"
+    )
+
     client = app.test_client()
+
+    # Simulate an authenticated user session
+    with client.session_transaction() as session:
+        session["user_id"] = 1
+        session["username"] = "test_admin"
+        session["role"] = "admin"
 
     response = client.get("/api/products")
 
