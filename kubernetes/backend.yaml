@@ -1,0 +1,44 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freshmart-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: freshmart-backend
+  template:
+    metadata:
+      labels:
+        app: freshmart-backend
+    spec:
+      containers:
+        - name: backend
+          image: freshmart-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: freshmart-db
+            - name: DB_NAME
+              value: freshmart_db
+            - name: DB_USER
+              value: freshmart_user
+            - name: DB_PASSWORD
+              value: "Freshmart_dev_2026!"
+            - name: DB_PORT
+              value: "5432"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: freshmart-backend
+spec:
+  selector:
+    app: freshmart-backend
+  ports:
+    - port: 5000
+      targetPort: 5000
+  type: NodePort

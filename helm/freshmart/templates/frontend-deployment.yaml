@@ -1,0 +1,21 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freshmart-helm-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: freshmart-helm-frontend
+  template:
+    metadata:
+      labels:
+        app: freshmart-helm-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: {{ .Values.frontend.image }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - containerPort: 80

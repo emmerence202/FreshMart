@@ -1,0 +1,19 @@
+
+frontend:
+  image: freshmart-frontend:helm
+  port: 80
+  serviceType: NodePort
+
+backend:
+  image: freshmart-backend:latest
+  port: 5000
+  serviceType: ClusterIP
+
+database:
+  image: postgres:16
+  port: 5432
+  name: freshmart_db
+  user: freshmart_user
+  password: "Freshmart_dev_2026!"
+
+imagePullPolicy: IfNotPresent

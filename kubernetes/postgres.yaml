@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freshmart-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: freshmart-db
+  template:
+    metadata:
+      labels:
+        app: freshmart-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: freshmart_db
+            - name: POSTGRES_USER
+              value: freshmart_user
+            - name: POSTGRES_PASSWORD
+              value: "Freshmart_dev_2026!"
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+            - name: db-init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: postgres-storage
+          emptyDir: {}
+        - name: db-init
+          configMap:
+            name: freshmart-db-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: freshmart-db
+spec:
+  selector:
+    app: freshmart-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP

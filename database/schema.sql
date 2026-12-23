@@ -67,3 +67,12 @@ CREATE TABLE IF NOT EXISTS purchase_order_items (
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     unit_cost NUMERIC(12,2) NOT NULL CHECK (unit_cost >= 0)
 );
+-- USERS TABLE FOR LOGIN AND AUTHENTICATION
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id SERIAL PRIMARY KEY,
+    username VARCHAR(80) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'admin',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
